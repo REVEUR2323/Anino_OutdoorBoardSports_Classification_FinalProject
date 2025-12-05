@@ -25,22 +25,22 @@ class _ConfusionMatrixPageState extends State<ConfusionMatrixPage> {
     const double labelHeight = 80.0;
     const double leftLabelWidth = 56.0;
 
-    // Shortened class names for left-side labels
+    // Shortened class names for left-side labels (board sports)
     const List<String> shortClassNames = [
-      'Boston',
-      'Brooklyn',
-      'Bulls',
-      'Dallas',
-      'Nuggets',
-      'Warriors',
-      'Lakers',
-      'Miami',
-      'Bucks',
-      'Suns',
+      'Body',
+      'Long',
+      'Mountain',
+      'Paddle',
+      'Sand',
+      'Skate',
+      'Skim',
+      'Snow',
+      'Surf',
+      'Wake',
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundCream,
       appBar: AppBar(
         title: const Text('Confusion Matrix'),
       ),
@@ -109,7 +109,7 @@ class _ConfusionMatrixPageState extends State<ConfusionMatrixPage> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
                 decoration: BoxDecoration(
-                  color: AppColors.backgroundLight,
+                  color: AppColors.backgroundCream,
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
                     color: AppColors.textSecondary.withOpacity(0.2),
@@ -287,7 +287,7 @@ class _ConfusionMatrixPageState extends State<ConfusionMatrixPage> {
       margin: const EdgeInsets.all(1),
       decoration: BoxDecoration(
         color: showBlue
-            ? AppColors.primaryBlue
+            ? AppColors.primaryOrange
             : const Color(0xFFF8F9FA),
         borderRadius: BorderRadius.circular(4),
       ),
@@ -319,7 +319,7 @@ class _ConfusionMatrixPageState extends State<ConfusionMatrixPage> {
   Color _getFilterColor(RecordFilter filter) {
     switch (filter) {
       case RecordFilter.all:
-        return AppColors.primaryBlue;
+        return AppColors.primaryOrange;
       case RecordFilter.verified:
         return Colors.green;
       case RecordFilter.notVerified:

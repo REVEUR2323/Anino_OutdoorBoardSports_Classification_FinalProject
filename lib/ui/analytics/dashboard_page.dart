@@ -27,76 +27,133 @@ class _DashboardPageState extends State<DashboardPage> {
     final classNames = AppColors.classNames;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundCream,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Dashboard',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header section
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.accentTeal.withOpacity(0.1),
+                    AppColors.primaryOrange.withOpacity(0.05),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              // Filter dropdown
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.cardBackground,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.textSecondary.withOpacity(0.2),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.accentTeal,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.analytics_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                   ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<RecordFilter>(
-                    value: _selectedFilter,
-                    isDense: true,
-                    icon: const Icon(Icons.filter_list, size: 20),
-                    items: RecordFilter.values.map((filter) {
-                      return DropdownMenuItem(
-                        value: filter,
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              _getFilterIcon(filter),
-                              size: 16,
-                              color: _getFilterColor(filter),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              filter.label,
-                              style: TextStyle(
-                                fontSize: 14,
-                                color: AppColors.textPrimary,
-                              ),
-                            ),
-                          ],
+                  const SizedBox(width: 14),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Analytics',
+                          style: TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary,
+                            letterSpacing: -0.5,
+                          ),
                         ),
-                      );
-                    }).toList(),
-                    onChanged: (filter) {
-                      if (filter != null) {
-                        setState(() => _selectedFilter = filter);
-                      }
-                    },
+                        SizedBox(height: 2),
+                        Text(
+                          'Track your scanning performance',
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+            // Content
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+            // Filter row
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBackground,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.textSecondary.withOpacity(0.15),
+                    ),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<RecordFilter>(
+                      value: _selectedFilter,
+                      isDense: true,
+                      icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
+                      items: RecordFilter.values.map((filter) {
+                        return DropdownMenuItem(
+                          value: filter,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _getFilterIcon(filter),
+                                size: 16,
+                                color: _getFilterColor(filter),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                filter.label,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (filter) {
+                        if (filter != null) {
+                          setState(() => _selectedFilter = filter);
+                        }
+                      },
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+              ],
+            ),
               const SizedBox(height: 12),
               // Errors-only toggle
               Row(
                 children: [
                   Text(
-                    'Show errors only',
+                    'Errors only',
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13,
                       color: AppColors.textSecondary,
                     ),
                   ),
@@ -169,7 +226,7 @@ class _DashboardPageState extends State<DashboardPage> {
               ),
               const SizedBox(height: 16),
               Text(
-                _showErrorsOnly ? 'Hardest Jerseys' : 'Per-Class Performance',
+                _showErrorsOnly ? 'Hardest Boards' : 'Per-Board Performance',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -191,12 +248,15 @@ class _DashboardPageState extends State<DashboardPage> {
                     ],
                   ),
                   child: _showErrorsOnly
-                      ? _buildHardestJerseysList(storage)
+                      ? _buildHardestBoardsList(storage)
                       : _buildPerClassList(storage, perClassCounts, classNames),
                 ),
               ),
-            ],
-          ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -216,7 +276,7 @@ class _DashboardPageState extends State<DashboardPage> {
   Color _getFilterColor(RecordFilter filter) {
     switch (filter) {
       case RecordFilter.all:
-        return AppColors.primaryBlue;
+        return AppColors.primaryOrange;
       case RecordFilter.verified:
         return Colors.green;
       case RecordFilter.notVerified:
@@ -300,7 +360,7 @@ class _DashboardPageState extends State<DashboardPage> {
     );
   }
 
-  Widget _buildHardestJerseysList(DetectionStorageService storage) {
+  Widget _buildHardestBoardsList(DetectionStorageService storage) {
     final hardest = storage.getHardestClasses(_selectedFilter, AppColors.classNames.length);
     final classNames = AppColors.classNames;
 
@@ -498,7 +558,7 @@ class _DailyStatsChart extends StatelessWidget {
               ),
               const Spacer(),
               _LegendItem(
-                color: isErrorMode ? Colors.red : AppColors.primaryBlue,
+                color: isErrorMode ? Colors.red : AppColors.primaryOrange,
                 label: isErrorMode ? 'Errors' : 'Detections',
               ),
               const SizedBox(width: 12),
@@ -661,7 +721,7 @@ class _DailyStatsChart extends StatelessWidget {
   }
 
   List<BarChartGroupData> _buildBarGroups(double maxY) {
-    final barColor = isErrorMode ? Colors.red : AppColors.primaryBlue;
+    final barColor = isErrorMode ? Colors.red : AppColors.primaryOrange;
     final lineColor = isErrorMode ? Colors.orange : Colors.green;
 
     return List.generate(stats.length, (index) {

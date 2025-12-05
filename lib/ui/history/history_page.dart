@@ -27,74 +27,119 @@ class _HistoryPageState extends State<HistoryPage> {
     );
     final totalRecords = storage.records.length;
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
+    return SafeArea(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Text(
-                'Detection History',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
+          // Header section
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  AppColors.accentCyan.withOpacity(0.1),
+                  AppColors.accentTeal.withOpacity(0.05),
+                ],
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentCyan,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.history_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Scan History',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textPrimary,
+                              letterSpacing: -0.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            _filter.hasActiveFilters
+                                ? '${records.length} of $totalRecords records'
+                                : '$totalRecords scan${totalRecords == 1 ? '' : 's'} recorded',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    _FilterButton(
+                      filter: _filter,
+                      onFilterChanged: (newFilter) {
+                        setState(() => _filter = newFilter);
+                      },
+                    ),
+                  ],
                 ),
-              ),
-              const Spacer(),
-              // Filter button
-              _FilterButton(
-                filter: _filter,
-                onFilterChanged: (newFilter) {
-                  setState(() => _filter = newFilter);
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(
-            _filter.hasActiveFilters
-                ? '${records.length} of $totalRecords records'
-                : '$totalRecords detection${totalRecords == 1 ? '' : 's'} recorded',
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppColors.textSecondary,
+                if (_filter.hasActiveFilters) ...[
+                  const SizedBox(height: 12),
+                  _ActiveFilterChips(
+                    filter: _filter,
+                    onFilterChanged: (newFilter) {
+                      setState(() => _filter = newFilter);
+                    },
+                  ),
+                ],
+              ],
             ),
           ),
-          // Active filter chips
-          if (_filter.hasActiveFilters) ...[  
-            const SizedBox(height: 8),
-            _ActiveFilterChips(
-              filter: _filter,
-              onFilterChanged: (newFilter) {
-                setState(() => _filter = newFilter);
-              },
-            ),
-          ],
-          const SizedBox(height: 16),
+
+          // Content
           if (records.isEmpty)
             Expanded(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.history,
-                      size: 64,
-                      color: AppColors.textSecondary.withOpacity(0.3),
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: AppColors.accentCyan.withOpacity(0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.waves_rounded,
+                        size: 48,
+                        color: AppColors.accentCyan.withOpacity(0.5),
+                      ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 20),
                     const Text(
-                      'No detections yet',
+                      'No scans yet',
                       style: TextStyle(
-                        fontSize: 16,
-                        color: AppColors.textSecondary,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
-                      'Go to Detect tab to start scanning jerseys',
+                      'Start scanning boards to see your history',
                       style: TextStyle(
                         fontSize: 14,
                         color: AppColors.textSecondary,
@@ -107,6 +152,7 @@ class _HistoryPageState extends State<HistoryPage> {
           else
             Expanded(
               child: ListView.separated(
+                padding: const EdgeInsets.all(16),
                 itemCount: records.length,
                 separatorBuilder: (_, __) => const SizedBox(height: 12),
                 itemBuilder: (context, index) {
@@ -141,13 +187,22 @@ class _HistoryPageState extends State<HistoryPage> {
         if (mounted) setState(() {});
       },
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: accentColor.withOpacity(0.15),
+            width: 1,
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: accentColor.withOpacity(0.08),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -155,18 +210,25 @@ class _HistoryPageState extends State<HistoryPage> {
         ),
         child: Row(
           children: [
-            // Color indicator
+            // Color indicator with board icon
             Container(
-              width: 48,
-              height: 48,
+              width: 52,
+              height: 52,
               decoration: BoxDecoration(
-                color: accentColor.withOpacity(0.15),
-                borderRadius: BorderRadius.circular(10),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    accentColor.withOpacity(0.2),
+                    accentColor.withOpacity(0.08),
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
               ),
               child: Icon(
-                Icons.sports_basketball,
+                Icons.surfing,
                 color: accentColor,
-                size: 24,
+                size: 26,
               ),
             ),
             const SizedBox(width: 12),
@@ -309,7 +371,7 @@ class _FilterButton extends StatelessWidget {
           onPressed: () => _showFilterSheet(context),
           icon: const Icon(Icons.filter_list),
           color: filter.hasActiveFilters
-              ? AppColors.primaryBlue
+              ? AppColors.primaryOrange
               : AppColors.textSecondary,
         ),
         if (filter.hasActiveFilters)
@@ -320,7 +382,7 @@ class _FilterButton extends StatelessWidget {
               width: 16,
               height: 16,
               decoration: const BoxDecoration(
-                color: AppColors.primaryBlue,
+                color: AppColors.primaryOrange,
                 shape: BoxShape.circle,
               ),
               child: Center(
@@ -433,9 +495,9 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                     _tempFilter = _tempFilter.copyWith(verificationFilter: f);
                   });
                 },
-                selectedColor: AppColors.primaryBlue.withOpacity(0.2),
+                selectedColor: AppColors.primaryOrange.withOpacity(0.2),
                 labelStyle: TextStyle(
-                  color: isSelected ? AppColors.primaryBlue : AppColors.textPrimary,
+                  color: isSelected ? AppColors.primaryOrange : AppColors.textPrimary,
                 ),
               );
             }).toList(),
@@ -463,7 +525,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                     _tempFilter = _tempFilter.copyWith(clearIsCorrect: true);
                   });
                 },
-                selectedColor: AppColors.primaryBlue.withOpacity(0.2),
+                selectedColor: AppColors.primaryOrange.withOpacity(0.2),
               ),
               ChoiceChip(
                 label: const Text('Correct'),
@@ -501,7 +563,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
 
           // Class filter
           const Text(
-            'Team/Class',
+            'Board Type',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
@@ -526,7 +588,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                         _tempFilter = _tempFilter.copyWith(clearClassIndex: true);
                       });
                     },
-                    selectedColor: AppColors.primaryBlue.withOpacity(0.2),
+                    selectedColor: AppColors.primaryOrange.withOpacity(0.2),
                   );
                 }
                 final classIndex = index - 1;
@@ -559,7 +621,7 @@ class _FilterBottomSheetState extends State<_FilterBottomSheet> {
                 Navigator.pop(context);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryBlue,
+                backgroundColor: AppColors.primaryOrange,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(

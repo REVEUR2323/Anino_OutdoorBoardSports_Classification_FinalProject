@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// A record of a single jersey detection.
+/// A record of a single board sport detection.
 class DetectionRecord {
   DetectionRecord({
     required this.id,

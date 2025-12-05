@@ -7,7 +7,7 @@ import '../analytics/confusion_matrix_page.dart';
 class DetectionResultPage extends StatefulWidget {
   const DetectionResultPage({
     super.key,
-    this.detectedClassName = 'Boston Celtics',
+    this.detectedClassName = 'Skateboard',
     this.confidence = 0.0,
     this.scores,
     this.recordId,
@@ -68,28 +68,63 @@ class _DetectionResultPageState extends State<DetectionResultPage> {
   @override
   Widget build(BuildContext context) {
     final confidenceText = widget.confidence.toStringAsFixed(1);
+    final classIndex = AppColors.classNames.indexOf(widget.detectedClassName);
+    final accentColor = classIndex >= 0 
+        ? AppColors.classColors[classIndex] 
+        : AppColors.primaryOrange;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
+      backgroundColor: AppColors.backgroundCream,
       appBar: AppBar(
-        title: const Text('Detection Result'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                ),
+              ],
+            ),
+            child: const Icon(Icons.arrow_back_rounded, size: 20),
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: const Text(
+          'Scan Result',
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+          ),
+        ),
+        centerTitle: true,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Main result card
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
                 color: AppColors.cardBackground,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: accentColor.withOpacity(0.2),
+                  width: 1,
+                ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.04),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
+                    color: accentColor.withOpacity(0.1),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
@@ -160,7 +195,7 @@ class _DetectionResultPageState extends State<DetectionResultPage> {
                     style: const TextStyle(
                       fontSize: 28,
                       fontWeight: FontWeight.bold,
-                      color: AppColors.primaryBlue,
+                      color: AppColors.primaryOrange,
                     ),
                   ),
                 ],
@@ -207,7 +242,7 @@ class _DetectionResultPageState extends State<DetectionResultPage> {
                             height: 10,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(999),
-                              color: AppColors.backgroundLight,
+                              color: AppColors.backgroundCream,
                             ),
                             alignment: Alignment.centerLeft,
                             child: FractionallySizedBox(

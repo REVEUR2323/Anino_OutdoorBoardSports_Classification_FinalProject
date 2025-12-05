@@ -6,10 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:tflite_flutter/tflite_flutter.dart';
 import 'package:image/image.dart' as img;
 
-class JerseyClassifierService {
-  JerseyClassifierService._();
+/// Service for classifying outdoor board sports using TensorFlow Lite model.
+class BoardClassifierService {
+  BoardClassifierService._();
 
-  static final JerseyClassifierService instance = JerseyClassifierService._();
+  static final BoardClassifierService instance = BoardClassifierService._();
 
   Interpreter? _interpreter;
   List<String> _labels = [];

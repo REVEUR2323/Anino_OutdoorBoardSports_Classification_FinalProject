@@ -9,7 +9,7 @@ import '../../app_theme.dart';
 import '../../core/config/app_config.dart';
 import '../../core/models/detection_record.dart';
 import '../../core/services/detection_storage_service.dart';
-import '../../core/services/jersey_classifier_service.dart';
+import '../../core/services/board_classifier_service.dart';
 import '../detection/detection_result_page.dart';
 
 class CameraDetectionPage extends StatefulWidget {
@@ -45,7 +45,7 @@ class _CameraDetectionPageState extends State<CameraDetectionPage> {
   // For snapshot capture
   bool _isCapturing = false;
 
-  final _classifier = JerseyClassifierService.instance;
+  final _classifier = BoardClassifierService.instance;
   final _imagePicker = ImagePicker();
 
   @override
@@ -199,13 +199,13 @@ class _CameraDetectionPageState extends State<CameraDetectionPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'No known jersey detected. Please ensure the jersey fills the frame and try again.',
+              'No known board detected. Please ensure the board fills the frame and try again.',
             ),
           ),
         );
         setState(() {
           _isCapturing = false;
-          _detectedClass = 'No jersey detected';
+          _detectedClass = 'No board detected';
           _confidence = 0;
           _scores = [];
         });
@@ -236,13 +236,13 @@ class _CameraDetectionPageState extends State<CameraDetectionPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Detected jersey does not match the selected class. Please retake with the correct jersey.',
+              'Detected board does not match the selected type. Please retake with the correct board.',
             ),
           ),
         );
         setState(() {
           _isCapturing = false;
-          _detectedClass = 'No jersey detected';
+          _detectedClass = 'No board detected';
           _confidence = 0;
           _scores = [];
         });
@@ -311,13 +311,13 @@ class _CameraDetectionPageState extends State<CameraDetectionPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'No known jersey detected in the image. Please try another image.',
+              'No known board detected in the image. Please try another image.',
             ),
           ),
         );
         setState(() {
           _isCapturing = false;
-          _detectedClass = 'No jersey detected';
+          _detectedClass = 'No board detected';
           _confidence = 0;
           _scores = [];
         });
@@ -348,13 +348,13 @@ class _CameraDetectionPageState extends State<CameraDetectionPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Detected jersey does not match the selected class. Please try another image.',
+              'Detected board does not match the selected type. Please try another image.',
             ),
           ),
         );
         setState(() {
           _isCapturing = false;
-          _detectedClass = 'No jersey detected';
+          _detectedClass = 'No board detected';
           _confidence = 0;
           _scores = [];
         });
@@ -566,7 +566,7 @@ class _CameraDetectionPageState extends State<CameraDetectionPage> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Icon(
-                Icons.sports_basketball,
+                Icons.skateboarding,
                 color: _getConfidenceColor(),
                 size: 28,
               ),
