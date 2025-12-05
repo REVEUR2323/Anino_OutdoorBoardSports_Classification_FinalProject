@@ -299,14 +299,32 @@ class _DashboardPageState extends State<DashboardPage> {
         final acc = storage.getAccuracyForClass(index, _selectedFilter) * 100;
         final accText = count == 0 ? '--' : '${acc.toStringAsFixed(1)}%';
 
+        final color = AppColors.classColors[index % AppColors.classColors.length];
         return Row(
           children: [
             Container(
-              width: 10,
-              height: 40,
+              width: 44,
+              height: 44,
+              padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                color: AppColors.classColors[index % AppColors.classColors.length],
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    color.withOpacity(0.15),
+                    color.withOpacity(0.05),
+                  ],
+                ),
+              ),
+              child: Image.asset(
+                AppColors.getImagePath(index),
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Icon(
+                  Icons.surfing,
+                  size: 20,
+                  color: color,
+                ),
               ),
             ),
             const SizedBox(width: 12),
@@ -401,13 +419,30 @@ class _DashboardPageState extends State<DashboardPage> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Container(
-              width: 10,
+              width: 40,
               height: 40,
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                color: AppColors.classColors[stat.classIndex % AppColors.classColors.length],
+                borderRadius: BorderRadius.circular(10),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.classColors[stat.classIndex % AppColors.classColors.length].withOpacity(0.15),
+                    AppColors.classColors[stat.classIndex % AppColors.classColors.length].withOpacity(0.05),
+                  ],
+                ),
+              ),
+              child: Image.asset(
+                AppColors.getImagePath(stat.classIndex),
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Icon(
+                  Icons.surfing,
+                  size: 18,
+                  color: AppColors.classColors[stat.classIndex % AppColors.classColors.length],
+                ),
               ),
             ),
             const SizedBox(width: 12),

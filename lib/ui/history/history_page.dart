@@ -210,7 +210,7 @@ class _HistoryPageState extends State<HistoryPage> {
         ),
         child: Row(
           children: [
-            // Color indicator with board icon
+            // Board image
             Container(
               width: 52,
               height: 52,
@@ -225,10 +225,17 @@ class _HistoryPageState extends State<HistoryPage> {
                 ),
                 borderRadius: BorderRadius.circular(16),
               ),
-              child: Icon(
-                Icons.surfing,
-                color: accentColor,
-                size: 26,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Image.asset(
+                  AppColors.getImagePath(colorIndex),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.surfing,
+                    color: accentColor,
+                    size: 26,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 12),

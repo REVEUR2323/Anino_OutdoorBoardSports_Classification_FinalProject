@@ -68,6 +68,28 @@ class AppColors {
     'Surfboard',
     'Wakeboard',
   ];
+
+  // Image paths matching actual asset filenames
+  static const List<String> classImages = [
+    'assets/images/bodyboard.png',
+    'assets/images/longboard.png',
+    'assets/images/Mountainboard.png',
+    'assets/images/PaddleBoard.png',
+    'assets/images/sandboard.png',
+    'assets/images/skateboard.png',
+    'assets/images/skimboard.png',
+    'assets/images/snowboard.png',
+    'assets/images/surfboard.png',
+    'assets/images/wakeboard.png',
+  ];
+
+  /// Get image path for a class index
+  static String getImagePath(int index) {
+    if (index >= 0 && index < classImages.length) {
+      return classImages[index];
+    }
+    return classImages[0];
+  }
 }
 
 /// Custom theme data for the app

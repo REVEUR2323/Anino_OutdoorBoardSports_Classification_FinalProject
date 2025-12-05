@@ -186,7 +186,7 @@ class _BoardCardState extends State<_BoardCard>
                         child: Padding(
                           padding: const EdgeInsets.all(16),
                           child: Image.asset(
-                            'assets/images/${widget.name}.png',
+                            AppColors.getImagePath(widget.index),
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => Icon(
                               Icons.skateboarding,
