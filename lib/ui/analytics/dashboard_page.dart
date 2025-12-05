@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:fl_chart/fl_chart.dart';
-import 'dart:math';
 
 import '../../app_theme.dart';
 import '../../core/models/record_filter.dart';
@@ -13,15 +11,37 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> {
-  RecordFilter _selectedFilter = RecordFilter.all;
-  bool _showErrorsOnly = false;
+class _DashboardPageState extends State<DashboardPage> with SingleTickerProviderStateMixin {
+  int _selectedSegment = 0;
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  RecordFilter get _selectedFilter {
+    switch (_selectedSegment) {
+      case 1: return RecordFilter.verified;
+      case 2: return RecordFilter.notVerified;
+      default: return RecordFilter.all;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final storage = DetectionStorageService.instance;
     final totalDetections = storage.getTotalDetections(_selectedFilter);
-    final accuracyPercent = (storage.getAccuracy(_selectedFilter) * 100).toStringAsFixed(1);
+    final accuracy = storage.getAccuracy(_selectedFilter);
+    final verificationRate = storage.getVerificationRate(_selectedFilter);
+    final errorRate = storage.getErrorRate(_selectedFilter);
 
     final perClassCounts = storage.getDetectionsPerClass(_selectedFilter);
     final classNames = AppColors.classNames;
@@ -29,809 +49,269 @@ class _DashboardPageState extends State<DashboardPage> {
     return Scaffold(
       backgroundColor: AppColors.backgroundCream,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header section
-            Container(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.accentTeal.withOpacity(0.1),
-                    AppColors.primaryOrange.withOpacity(0.05),
-                  ],
-                ),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.accentTeal,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.analytics_rounded,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Analytics',
-                          style: TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textPrimary,
-                            letterSpacing: -0.5,
-                          ),
-                        ),
-                        SizedBox(height: 2),
-                        Text(
-                          'Track your scanning performance',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Content
-            Expanded(
+        child: CustomScrollView(
+          slivers: [
+            // Large title header
+            SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-            // Filter row
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.textSecondary.withOpacity(0.15),
+                    const Text(
+                      'Statistics',
+                      style: TextStyle(
+                        fontSize: 34,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.textPrimary,
+                        letterSpacing: -1.5,
+                      ),
                     ),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<RecordFilter>(
-                      value: _selectedFilter,
-                      isDense: true,
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-                      items: RecordFilter.values.map((filter) {
-                        return DropdownMenuItem(
-                          value: filter,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _getFilterIcon(filter),
-                                size: 16,
-                                color: _getFilterColor(filter),
-                              ),
-                              const SizedBox(width: 8),
-                              Text(
-                                filter.label,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: AppColors.textPrimary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        );
-                      }).toList(),
-                      onChanged: (filter) {
-                        if (filter != null) {
-                          setState(() => _selectedFilter = filter);
-                        }
-                      },
+                    const SizedBox(height: 4),
+                    Text(
+                      'Your scanning performance at a glance',
+                      style: TextStyle(
+                        fontSize: 15,
+                        color: AppColors.textSecondary.withOpacity(0.8),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-              ],
+              ),
             ),
-              const SizedBox(height: 12),
-              // Errors-only toggle
-              Row(
-                children: [
-                  Text(
-                    'Errors only',
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: AppColors.textSecondary,
-                    ),
+
+            // Segmented control
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                child: Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: AppColors.textSecondary.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                  const SizedBox(width: 8),
-                  Switch(
-                    value: _showErrorsOnly,
-                    activeColor: Colors.red,
-                    onChanged: (value) {
-                      setState(() => _showErrorsOnly = value);
-                    },
+                  child: Row(
+                    children: [
+                      _buildSegmentButton(0, 'All'),
+                      _buildSegmentButton(1, 'Verified'),
+                      _buildSegmentButton(2, 'Pending'),
+                    ],
                   ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Stats row 1
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      title: 'Total Detections',
-                      value: '$totalDetections',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      title: _showErrorsOnly ? 'Total Errors' : 'Overall Accuracy',
-                      value: totalDetections == 0
-                          ? '--'
-                          : _showErrorsOnly
-                              ? '${storage.getIncorrectPredictions(_selectedFilter)}'
-                              : '$accuracyPercent%',
-                      valueColor: _showErrorsOnly ? Colors.red : null,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              // Stats row 2: Verification rate + Error rate
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      title: 'Verification Rate',
-                      value: totalDetections == 0
-                          ? '--'
-                          : '${(storage.getVerificationRate(_selectedFilter) * 100).toStringAsFixed(1)}%',
-                      valueColor: Colors.green,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      title: 'Error Rate',
-                      value: totalDetections == 0
-                          ? '--'
-                          : '${(storage.getErrorRate(_selectedFilter) * 100).toStringAsFixed(1)}%',
-                      valueColor: Colors.orange,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              // Line + Bar Chart: Detections/Errors (bars) + Accuracy/ErrorRate (line)
-              _DailyStatsChart(
-                stats: _showErrorsOnly
-                    ? storage.getDailyErrorStats(7, _selectedFilter)
-                    : storage.getDailyStats(7, _selectedFilter),
-                isErrorMode: _showErrorsOnly,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                _showErrorsOnly ? 'Hardest Boards' : 'Per-Board Performance',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
                 ),
               ),
-              const SizedBox(height: 8),
-              Expanded(
+            ),
+
+            // Main stats card with circular progress
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Container(
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(16),
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        AppColors.primaryOrange,
+                        AppColors.primaryCoral,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        color: AppColors.primaryOrange.withOpacity(0.3),
+                        blurRadius: 20,
+                        offset: const Offset(0, 10),
                       ),
                     ],
                   ),
-                  child: _showErrorsOnly
-                      ? _buildHardestBoardsList(storage)
-                      : _buildPerClassList(storage, perClassCounts, classNames),
-                ),
-              ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  IconData _getFilterIcon(RecordFilter filter) {
-    switch (filter) {
-      case RecordFilter.all:
-        return Icons.list;
-      case RecordFilter.verified:
-        return Icons.check_circle;
-      case RecordFilter.notVerified:
-        return Icons.pending;
-    }
-  }
-
-  Color _getFilterColor(RecordFilter filter) {
-    switch (filter) {
-      case RecordFilter.all:
-        return AppColors.primaryOrange;
-      case RecordFilter.verified:
-        return Colors.green;
-      case RecordFilter.notVerified:
-        return Colors.orange;
-    }
-  }
-
-  Widget _buildPerClassList(
-    DetectionStorageService storage,
-    Map<int, int> perClassCounts,
-    List<String> classNames,
-  ) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(12),
-      itemCount: classNames.length,
-      separatorBuilder: (_, __) => const Divider(height: 16),
-      itemBuilder: (context, index) {
-        final name = classNames[index];
-        final count = perClassCounts[index] ?? 0;
-        final acc = storage.getAccuracyForClass(index, _selectedFilter) * 100;
-        final accText = count == 0 ? '--' : '${acc.toStringAsFixed(1)}%';
-
-        final color = AppColors.classColors[index % AppColors.classColors.length];
-        return Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    color.withOpacity(0.15),
-                    color.withOpacity(0.05),
-                  ],
-                ),
-              ),
-              child: Image.asset(
-                AppColors.getImagePath(index),
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Icon(
-                  Icons.surfing,
-                  size: 20,
-                  color: color,
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Detections: $count',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const Text(
-                  'Accuracy',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                Text(
-                  accText,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  Widget _buildHardestBoardsList(DetectionStorageService storage) {
-    final hardest = storage.getHardestClasses(_selectedFilter, AppColors.classNames.length);
-    final classNames = AppColors.classNames;
-
-    return ListView.separated(
-      padding: const EdgeInsets.all(12),
-      itemCount: hardest.length,
-      separatorBuilder: (_, __) => const Divider(height: 16),
-      itemBuilder: (context, index) {
-        final stat = hardest[index];
-        final name = classNames[stat.classIndex];
-        final accText = stat.accuracy < 0
-            ? 'No data'
-            : '${(stat.accuracy * 100).toStringAsFixed(1)}%';
-        final isStruggling = stat.accuracy >= 0 && stat.accuracy < 0.7;
-
-        return Row(
-          children: [
-            // Rank badge
-            Container(
-              width: 28,
-              height: 28,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: index < 3 && stat.accuracy >= 0
-                    ? Colors.red.withOpacity(0.15)
-                    : AppColors.textSecondary.withOpacity(0.1),
-              ),
-              child: Center(
-                child: Text(
-                  '${index + 1}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: index < 3 && stat.accuracy >= 0
-                        ? Colors.red
-                        : AppColors.textSecondary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Container(
-              width: 40,
-              height: 40,
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    AppColors.classColors[stat.classIndex % AppColors.classColors.length].withOpacity(0.15),
-                    AppColors.classColors[stat.classIndex % AppColors.classColors.length].withOpacity(0.05),
-                  ],
-                ),
-              ),
-              child: Image.asset(
-                AppColors.getImagePath(stat.classIndex),
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Icon(
-                  Icons.surfing,
-                  size: 18,
-                  color: AppColors.classColors[stat.classIndex % AppColors.classColors.length],
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Errors: ${stat.errorCount} / ${stat.sampleCount} samples',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  'Accuracy',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: isStruggling ? Colors.red : AppColors.textSecondary,
-                  ),
-                ),
-                Text(
-                  accText,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isStruggling ? Colors.red : AppColors.textPrimary,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({
-    required this.title,
-    required this.value,
-    this.valueColor,
-  });
-
-  final String title;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
-              color: valueColor ?? AppColors.textPrimary,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Line + Bar combo chart showing daily detections (bars) and accuracy (line).
-class _DailyStatsChart extends StatelessWidget {
-  const _DailyStatsChart({
-    required this.stats,
-    this.isErrorMode = false,
-  });
-
-  final List<DailyStats> stats;
-  final bool isErrorMode;
-
-  @override
-  Widget build(BuildContext context) {
-    final hasData = stats.any((s) => s.detectionCount > 0);
-    final maxCount = stats.map((s) => s.detectionCount).reduce(max).toDouble();
-    final maxY = maxCount == 0 ? 10.0 : (maxCount * 1.2).ceilToDouble();
-
-    return Container(
-      height: 220,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text(
-                isErrorMode ? 'Daily Errors' : 'Daily Activity',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.textPrimary,
-                ),
-              ),
-              const Spacer(),
-              _LegendItem(
-                color: isErrorMode ? Colors.red : AppColors.primaryOrange,
-                label: isErrorMode ? 'Errors' : 'Detections',
-              ),
-              const SizedBox(width: 12),
-              _LegendItem(
-                color: isErrorMode ? Colors.orange : Colors.green,
-                label: isErrorMode ? 'Error Rate' : 'Accuracy',
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Expanded(
-            child: hasData
-                ? BarChart(
-                    BarChartData(
-                      alignment: BarChartAlignment.spaceAround,
-                      maxY: maxY,
-                      barTouchData: BarTouchData(
-                        enabled: true,
-                        touchTooltipData: BarTouchTooltipData(
-                          getTooltipItem: (group, groupIndex, rod, rodIndex) {
-                            final stat = stats[group.x.toInt()];
-                            if (isErrorMode) {
-                              final errorRate =
-                                  (stat.avgConfidence * 100).toStringAsFixed(1);
-                              return BarTooltipItem(
-                                '${_formatDate(stat.date)}\n'
-                                'Errors: ${stat.detectionCount}\n'
-                                'Error Rate: $errorRate%',
-                                const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                ),
-                              );
-                            }
-                            final accPercent =
-                                (stat.accuracy * 100).toStringAsFixed(1);
-                            return BarTooltipItem(
-                              '${_formatDate(stat.date)}\n'
-                              'Detections: ${stat.detectionCount}\n'
-                              'Accuracy: $accPercent%',
-                              const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
+                  child: Row(
+                    children: [
+                      // Circular progress
+                      SizedBox(
+                        width: 100,
+                        height: 100,
+                        child: Stack(
+                          children: [
+                            SizedBox.expand(
+                              child: CircularProgressIndicator(
+                                value: accuracy,
+                                strokeWidth: 10,
+                                backgroundColor: Colors.white.withOpacity(0.2),
+                                valueColor: const AlwaysStoppedAnimation(Colors.white),
+                                strokeCap: StrokeCap.round,
                               ),
-                            );
-                          },
-                        ),
-                      ),
-                      titlesData: FlTitlesData(
-                        show: true,
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 28,
-                            getTitlesWidget: (value, meta) {
-                              final index = value.toInt();
-                              if (index < 0 || index >= stats.length) {
-                                return const SizedBox.shrink();
-                              }
-                              return Padding(
-                                padding: const EdgeInsets.only(top: 8),
-                                child: Text(
-                                  _shortDate(stats[index].date),
-                                  style: const TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 10,
+                            ),
+                            Center(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    totalDetections > 0
+                                        ? '${(accuracy * 100).toStringAsFixed(0)}%'
+                                        : '--',
+                                    style: const TextStyle(
+                                      fontSize: 26,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
                                   ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 32,
-                            getTitlesWidget: (value, meta) {
-                              if (value == meta.max || value == meta.min) {
-                                return const SizedBox.shrink();
-                              }
-                              return Text(
-                                value.toInt().toString(),
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 10,
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        topTitles: const AxisTitles(
-                          sideTitles: SideTitles(showTitles: false),
-                        ),
-                        rightTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            reservedSize: 40,
-                            getTitlesWidget: (value, meta) {
-                              // Map from bar scale back to percentage
-                              final percent = (value / maxY) * 100;
-                              if (percent < 0 ||
-                                  percent > 100 ||
-                                  value == meta.max ||
-                                  value == meta.min) {
-                                return const SizedBox.shrink();
-                              }
-                              return Text(
-                                '${percent.toInt()}%',
-                                style: TextStyle(
-                                  color: isErrorMode ? Colors.orange : Colors.green,
-                                  fontSize: 10,
-                                ),
-                              );
-                            },
-                          ),
+                                  const Text(
+                                    'Accuracy',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: Colors.white70,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      gridData: FlGridData(
-                        show: true,
-                        drawVerticalLine: false,
-                        horizontalInterval: maxY / 4,
-                        getDrawingHorizontalLine: (value) => FlLine(
-                          color: AppColors.textSecondary.withOpacity(0.1),
-                          strokeWidth: 1,
+                      const SizedBox(width: 24),
+                      // Stats
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildWhiteStat('Total Scans', '$totalDetections'),
+                            const SizedBox(height: 12),
+                            _buildWhiteStat(
+                              'Verified',
+                              '${(verificationRate * 100).toStringAsFixed(0)}%',
+                            ),
+                            const SizedBox(height: 12),
+                            _buildWhiteStat(
+                              'Error Rate',
+                              '${(errorRate * 100).toStringAsFixed(0)}%',
+                            ),
+                          ],
                         ),
                       ),
-                      borderData: FlBorderData(show: false),
-                      barGroups: _buildBarGroups(maxY),
-                      extraLinesData: ExtraLinesData(
-                        extraLinesOnTop: true,
-                        horizontalLines: [],
-                      ),
-                    ),
-                  )
-                : Center(
-                    child: Text(
-                      'No data for the last 7 days',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
+                    ],
                   ),
-          ),
-          // Accuracy line overlay using CustomPaint
-          if (hasData)
-            SizedBox(
-              height: 0,
-              child: CustomPaint(
-                painter: _AccuracyLinePainter(
-                  stats: stats,
-                  maxY: maxY,
-                  chartHeight: 120, // Approximate chart height
                 ),
               ),
             ),
-        ],
+
+            // Boards section header
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                child: Row(
+                  children: [
+                    const Text(
+                      'Board Performance',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      '${classNames.length} types',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary.withOpacity(0.7),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // Board grid
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              sliver: SliverGrid(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  childAspectRatio: 1.6,
+                ),
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) {
+                    final name = classNames[index];
+                    final count = perClassCounts[index] ?? 0;
+                    final acc = storage.getAccuracyForClass(index, _selectedFilter);
+                    final color = AppColors.classColors[index];
+
+                    return _BoardStatCard(
+                      name: name,
+                      count: count,
+                      accuracy: acc,
+                      color: color,
+                      imageIndex: index,
+                    );
+                  },
+                  childCount: classNames.length,
+                ),
+              ),
+            ),
+
+            const SliverToBoxAdapter(
+              child: SizedBox(height: 24),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  List<BarChartGroupData> _buildBarGroups(double maxY) {
-    final barColor = isErrorMode ? Colors.red : AppColors.primaryOrange;
-    final lineColor = isErrorMode ? Colors.orange : Colors.green;
-
-    return List.generate(stats.length, (index) {
-      final stat = stats[index];
-      // In error mode: avgConfidence holds error rate
-      final secondaryValue = isErrorMode ? stat.avgConfidence : stat.accuracy;
-
-      return BarChartGroupData(
-        x: index,
-        barRods: [
-          BarChartRodData(
-            toY: stat.detectionCount.toDouble(),
-            color: barColor,
-            width: 16,
-            borderRadius: const BorderRadius.only(
-              topLeft: Radius.circular(4),
-              topRight: Radius.circular(4),
-            ),
-            rodStackItems: [],
-            backDrawRodData: BackgroundBarChartRodData(
-              show: true,
-              toY: maxY,
-              color: barColor.withOpacity(0.1),
-            ),
-          ),
-          // Secondary metric as a thinner bar
-          BarChartRodData(
-            toY: secondaryValue * maxY, // Scale to same Y axis
-            color: lineColor,
-            width: 4,
-            borderRadius: BorderRadius.circular(2),
-          ),
-        ],
-      );
-    });
-  }
-
-  String _formatDate(DateTime date) {
-    const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
-    return '${months[date.month - 1]} ${date.day}';
-  }
-
-  String _shortDate(DateTime date) {
-    return '${date.month}/${date.day}';
-  }
-}
-
-class _LegendItem extends StatelessWidget {
-  const _LegendItem({required this.color, required this.label});
-
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: 12,
-          height: 12,
+  Widget _buildSegmentButton(int index, String label) {
+    final isSelected = _selectedSegment == index;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedSegment = index),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
+            color: isSelected ? AppColors.cardBackground : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 8,
+                    ),
+                  ]
+                : null,
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected ? AppColors.primaryOrange : AppColors.textSecondary,
+            ),
           ),
         ),
-        const SizedBox(width: 4),
+      ),
+    );
+  }
+
+  Widget _buildWhiteStat(String label, String value) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
         Text(
           label,
           style: const TextStyle(
-            fontSize: 11,
-            color: AppColors.textSecondary,
+            fontSize: 14,
+            color: Colors.white70,
+          ),
+        ),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
           ),
         ),
       ],
@@ -839,24 +319,109 @@ class _LegendItem extends StatelessWidget {
   }
 }
 
-/// Custom painter for drawing accuracy line (optional overlay).
-class _AccuracyLinePainter extends CustomPainter {
-  _AccuracyLinePainter({
-    required this.stats,
-    required this.maxY,
-    required this.chartHeight,
+// Board stat card for grid
+class _BoardStatCard extends StatelessWidget {
+  const _BoardStatCard({
+    required this.name,
+    required this.count,
+    required this.accuracy,
+    required this.color,
+    required this.imageIndex,
   });
 
-  final List<DailyStats> stats;
-  final double maxY;
-  final double chartHeight;
+  final String name;
+  final int count;
+  final double accuracy;
+  final Color color;
+  final int imageIndex;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    // This is a placeholder - the accuracy is shown as the green bar
-    // In a more complex implementation, you could draw an actual line here
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Image.asset(
+                  AppColors.getImagePath(imageIndex),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Icon(
+                    Icons.surfing,
+                    size: 16,
+                    color: color,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  color: count > 0
+                      ? (accuracy >= 0.7 ? Colors.green : Colors.orange).withOpacity(0.1)
+                      : AppColors.textSecondary.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  count > 0 ? '${(accuracy * 100).toStringAsFixed(0)}%' : '--',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: count > 0
+                        ? (accuracy >= 0.7 ? Colors.green : Colors.orange)
+                        : AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                name,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              Text(
+                '$count scan${count == 1 ? '' : 's'}',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary.withOpacity(0.7),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+

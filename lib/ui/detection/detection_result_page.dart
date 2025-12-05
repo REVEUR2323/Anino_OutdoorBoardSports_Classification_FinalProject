@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../app_theme.dart';
 import '../../core/services/detection_storage_service.dart';
-import '../analytics/confusion_matrix_page.dart';
 
 class DetectionResultPage extends StatefulWidget {
   const DetectionResultPage({
@@ -345,21 +344,6 @@ class _DetectionResultPageState extends State<DetectionResultPage> {
                   ),
                 ),
               ],
-            ),
-            const SizedBox(width: 8),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const ConfusionMatrixPage(),
-                    ),
-                  );
-                },
-                icon: const Icon(Icons.grid_on_rounded),
-                label: const Text('View Confusion Matrix'),
-              ),
             ),
           ],
         ),
