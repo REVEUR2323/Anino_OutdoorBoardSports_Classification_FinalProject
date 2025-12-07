@@ -14,38 +14,8 @@ class HistoryPage extends StatefulWidget {
   State<HistoryPage> createState() => _HistoryPageState();
 }
 
-class _HistoryPageState extends State<HistoryPage> with SingleTickerProviderStateMixin {
+class _HistoryPageState extends State<HistoryPage> {
   HistoryFilter _filter = const HistoryFilter();
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        setState(() {
-          switch (_tabController.index) {
-            case 0:
-              _filter = _filter.copyWith(verificationFilter: RecordFilter.all);
-              break;
-            case 1:
-              _filter = _filter.copyWith(verificationFilter: RecordFilter.verified);
-              break;
-            case 2:
-              _filter = _filter.copyWith(verificationFilter: RecordFilter.notVerified);
-              break;
-          }
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,26 +121,8 @@ class _HistoryPageState extends State<HistoryPage> with SingleTickerProviderStat
               ),
             ),
             // Tab bar
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _SliverTabBarDelegate(
-                TabBar(
-                  controller: _tabController,
-                  labelColor: AppColors.primaryOrange,
-                  unselectedLabelColor: AppColors.textSecondary,
-                  indicatorColor: AppColors.primaryOrange,
-                  indicatorWeight: 3,
-                  labelStyle: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                  tabs: const [
-                    Tab(text: 'All'),
-                    Tab(text: 'Verified'),
-                    Tab(text: 'Pending'),
-                  ],
-                ),
-              ),
+            SliverToBoxAdapter(
+              child: SizedBox(height: 0),
             ),
           ],
           body: records.isEmpty

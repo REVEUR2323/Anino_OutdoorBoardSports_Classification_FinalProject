@@ -11,28 +11,10 @@ class DashboardPage extends StatefulWidget {
   State<DashboardPage> createState() => _DashboardPageState();
 }
 
-class _DashboardPageState extends State<DashboardPage> with SingleTickerProviderStateMixin {
-  int _selectedSegment = 0;
-  late TabController _tabController;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
+class _DashboardPageState extends State<DashboardPage> {
 
   RecordFilter get _selectedFilter {
-    switch (_selectedSegment) {
-      case 1: return RecordFilter.verified;
-      case 2: return RecordFilter.notVerified;
-      default: return RecordFilter.all;
-    }
+    return RecordFilter.all;
   }
 
   @override
@@ -82,23 +64,7 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
 
             // Segmented control
             SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                child: Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: AppColors.textSecondary.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      _buildSegmentButton(0, 'All'),
-                      _buildSegmentButton(1, 'Verified'),
-                      _buildSegmentButton(2, 'Pending'),
-                    ],
-                  ),
-                ),
-              ),
+              child: SizedBox(height: 0),
             ),
 
             // Main stats card with circular progress
@@ -256,40 +222,6 @@ class _DashboardPageState extends State<DashboardPage> with SingleTickerProvider
               child: SizedBox(height: 24),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSegmentButton(int index, String label) {
-    final isSelected = _selectedSegment == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedSegment = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.cardBackground : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
-                      blurRadius: 8,
-                    ),
-                  ]
-                : null,
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? AppColors.primaryOrange : AppColors.textSecondary,
-            ),
-          ),
         ),
       ),
     );
